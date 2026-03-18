@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    header("Location: index.html");
+    exit();
+}
+?>
 <!doctype html>
 <html>
 <head>
@@ -50,7 +57,8 @@
                 </thead>
                 <tbody>
                     <?php
-                    $conn = new mysqli("localhost", "root", "", "inventorymanagement");
+                    require_once(__DIR__ . '/config.php');
+                    $conn = $db;
                     $sql = "SELECT * FROM product";
                     $result = $conn->query($sql);
                     $count = 0;
@@ -64,13 +72,13 @@
                             <?php echo $count ?>
                         </th>
                         <th>
-                            <?php echo $row["product_name"] ?>
+                            <?php echo htmlspecialchars($row["product_name"], ENT_QUOTES, 'UTF-8') ?>
                         </th>
                         <th>
-                            <?php echo $row["price"] ?>
+                            <?php echo htmlspecialchars($row["price"], ENT_QUOTES, 'UTF-8') ?>
                         </th>
                         <th>
-                            <?php echo $row["quantity"] ?>
+                            <?php echo htmlspecialchars($row["quantity"], ENT_QUOTES, 'UTF-8') ?>
                         </th>
                         <th> 
                             <a href="up" Edit</a><a href="edit.php?id=<?php echo $row["product_id"] ?>">Edit</a>

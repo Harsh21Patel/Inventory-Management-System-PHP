@@ -1,24 +1,27 @@
 <?php
-$host = "localhost";
-$user = "root";
-$password = '';
-$db_name = "inventorymanagement";
+session_start();
+mysqli_report(MYSQLI_REPORT_OFF);
 
-$con = mysqli_connect($host, $user, $password, $db_name);
+$con = mysqli_connect('localhost', 'root', '', 'inventorymanagement');
 if (mysqli_connect_errno()) {
-    die("Failed to connect with MySQL: " . mysqli_connect_error());
+    die("Connection failed. Please try again later.");
 }
 
 $email = $_POST['email'];
-$password = $_POST['password'];
+$user_password = $_POST['password'];
 
-$sql = "select * from user where email = '$email' and password = '$password'";
-$result = mysqli_query($con, $sql);
+$stmt = mysqli_prepare($con, "SELECT * FROM user WHERE email = ?");
+mysqli_stmt_bind_param($stmt, "s", $email);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
 $count = mysqli_num_rows($result);
 
-if ($count == 1) {
-    require("./table.php");
+if ($count == 1 && password_verify($user_password, $row['password'])) {
+    $_SESSION['logged_in'] = true;
+    $_SESSION['email'] = $row['email'];
+    header("Location: table.php");
+    exit();
 } else {
     echo "<h1> Login Failed.</h1>";
 }
