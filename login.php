@@ -12,8 +12,10 @@ if (mysqli_connect_errno()) {
 $email = $_POST['email'];
 $password = $_POST['password'];
 
-$sql = "select * from user where email = '$email' and password = '$password'";
-$result = mysqli_query($con, $sql);
+$stmt = mysqli_prepare($con, "select * from user where email = ? and password = ?");
+mysqli_stmt_bind_param($stmt, "ss", $email, $password);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
 $count = mysqli_num_rows($result);
 
